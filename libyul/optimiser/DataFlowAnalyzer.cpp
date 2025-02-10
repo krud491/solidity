@@ -263,9 +263,10 @@ void DataFlowAnalyzer::handleAssignment(std::set<YulName> const& _variables, Exp
 	}
 
 	auto const& referencedVariables = movableChecker.referencedVariables();
+	std::vector const referencedVariablesVector(referencedVariables.begin(), referencedVariables.end());
 	for (auto const& name: _variables)
 	{
-		m_state.references[name] = referencedVariables;
+		m_state.sortedReferences[name] = referencedVariablesVector;
 		if (!_isDeclaration)
 		{
 			// assignment to slot denoted by "name"
@@ -310,12 +311,12 @@ void DataFlowAnalyzer::popScope()
 	for (auto const& name: m_variableScopes.back().variables)
 	{
 		m_state.value.erase(name);
-		m_state.references.erase(name);
+		m_state.sortedReferences.erase(name);
 	}
 	m_variableScopes.pop_back();
 }
 
-void DataFlowAnalyzer::clearValues(std::set<YulName> _variables)
+void DataFlowAnalyzer::clearValues(std::set<YulName> const& _variables)
 {
 	// All variables that reference variables to be cleared also have to be
 	// cleared, but not recursively, since only the value of the original
@@ -346,17 +347,19 @@ void DataFlowAnalyzer::clearValues(std::set<YulName> _variables)
 	});
 
 	// Also clear variables that reference variables to be cleared.
-	std::set<YulName> referencingVariables;
-	for (auto const& variableToClear: _variables)
-		for (auto const& [ref, names]: m_state.references)
-			if (names.count(variableToClear))
-				referencingVariables.emplace(ref);
+	std::set<YulName> referencingVariablesToClear;
+	std::vector const sortedVariablesToClear(_variables.begin(), _variables.end());
+	for (auto const& [ref, names]: m_state.sortedReferences)
+		// instead of checking each `name` in `names`, we check if there is any intersection making use of the
+		// sortedness of the vectors, which can increase performance by up to 50% in pathological cases
+		if (hasNonemptyIntersectionSorted(names, sortedVariablesToClear))
+			referencingVariablesToClear.emplace(ref);
 
 	// Clear the value and update the reference relation.
-	for (auto const& name: _variables + referencingVariables)
+	for (auto const& name: _variables + referencingVariablesToClear)
 	{
 		m_state.value.erase(name);
-		m_state.references.erase(name);
+		m_state.sortedReferences.erase(name);
 	}
 }
 
