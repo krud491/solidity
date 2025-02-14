@@ -144,11 +144,6 @@ ASTLabelRegistry LabelIDDispenser::generateNewLabels(Block const& _root, Dialect
 
 	for (auto const& id: toGenerate)
 	{
-		if (ghost(id))
-		{
-			idToLabelMap[id] = ASTLabelRegistry::ghostLabelIndex();
-			continue;
-		}
 
 		auto const parentLabelID = resolveParentLabelID(id);
 		auto const parentLabelIndex = m_labels.idToLabelIndex(parentLabelID);
