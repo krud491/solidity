@@ -71,7 +71,6 @@ private:
 		CFG const& _dfg,
 		StackLayout const& _stackLayout,
 		bool _simulateFunctionsWithJumps,
-		ASTLabelRegistry const& _labels,
 		EVMDialect const& _dialect
 	);
 
@@ -105,7 +104,6 @@ private:
 	BuiltinContext& m_builtinContext;
 	CFG const& m_dfg;
 	StackLayout const& m_stackLayout;
-	ASTLabelRegistry const& m_labels;
 	EVMDialect const& m_dialect;
 	Stack m_stack;
 	std::map<yul::FunctionCall const*, AbstractAssembly::LabelID> m_returnLabels;

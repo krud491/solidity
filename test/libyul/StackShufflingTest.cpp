@@ -149,21 +149,22 @@ TestCase::TestResult StackShufflingTest::run(std::ostream& _stream, std::string 
 		return TestResult::FatalError;
 	}
 
-	auto const labels = m_labelRegistryBuilder.build();
+	CFG cfg;
+	cfg.labels = m_labelRegistryBuilder.build();
 	std::ostringstream output;
 	createStackLayout(
 		m_sourceStack,
 		m_targetStack,
 		[&](unsigned _swapDepth) // swap
 		{
-			output << stackToString(m_sourceStack, labels, dialect) << std::endl;
+			output << stackToString(m_sourceStack, cfg, dialect) << std::endl;
 			output << "SWAP" << _swapDepth << std::endl;
 		},
 		[&](StackSlot const& _slot) // dupOrPush
 		{
-			output << stackToString(m_sourceStack, labels, dialect) << std::endl;
+			output << stackToString(m_sourceStack, cfg, dialect) << std::endl;
 			if (canBeFreelyGenerated(_slot))
-				output << "PUSH " << stackSlotToString(_slot, labels, dialect) << std::endl;
+				output << "PUSH " << stackSlotToString(_slot, cfg, dialect) << std::endl;
 			else
 			{
 				if (auto depth = util::findOffset(m_sourceStack | ranges::views::reverse, _slot))
@@ -173,12 +174,12 @@ TestCase::TestResult StackShufflingTest::run(std::ostream& _stream, std::string 
 			}
 		},
 		[&](){ // pop
-			output << stackToString(m_sourceStack, labels, dialect) << std::endl;
+			output << stackToString(m_sourceStack, cfg, dialect) << std::endl;
 			output << "POP" << std::endl;
 		}
     );
 
-	output << stackToString(m_sourceStack, labels, dialect) << std::endl;
+	output << stackToString(m_sourceStack, cfg, dialect) << std::endl;
 	m_obtainedResult = output.str();
 
 	return checkResult(_stream, _linePrefix, _formatted);

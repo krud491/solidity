@@ -53,7 +53,6 @@ std::vector<StackTooDeepError> OptimizedEVMCodeTransform::run(
 	// we need to be able to generate some ghost nodes
 	LabelIDDispenser nameDispenser{_labels, std::set<std::string>{}};
 	std::unique_ptr<CFG> dfg = ControlFlowGraphBuilder::build(_analysisInfo, nameDispenser, _dialect, _block);
-	auto const labelsWithNewGhosts = nameDispenser.generateNewLabels(_block, _dialect);
 	StackLayout stackLayout = StackLayoutGenerator::run(*dfg, !_dialect.eofVersion().has_value());
 
 	if (_dialect.eofVersion().has_value())
@@ -79,7 +78,6 @@ std::vector<StackTooDeepError> OptimizedEVMCodeTransform::run(
 		*dfg,
 		stackLayout,
 		!_dialect.eofVersion().has_value(),
-		labelsWithNewGhosts,
 		_dialect
 	);
 	// Create initial entry layout.
@@ -208,14 +206,12 @@ OptimizedEVMCodeTransform::OptimizedEVMCodeTransform(
 	CFG const& _dfg,
 	StackLayout const& _stackLayout,
 	bool _simulateFunctionsWithJumps,
-	ASTLabelRegistry const& _labels,
 	EVMDialect const& _dialect
 ):
 	m_assembly(_assembly),
 	m_builtinContext(_builtinContext),
 	m_dfg(_dfg),
 	m_stackLayout(_stackLayout),
-	m_labels(_labels),
 	m_dialect(_dialect),
 	m_functionLabels(!_simulateFunctionsWithJumps ? decltype(m_functionLabels)() : [&](){
 		std::map<CFG::FunctionInfo const*, AbstractAssembly::LabelID> functionLabels;
@@ -229,7 +225,7 @@ OptimizedEVMCodeTransform::OptimizedEVMCodeTransform(
 			bool useNamedLabel = _useNamedLabelsForFunctions != UseNamedLabels::Never && !nameAlreadySeen;
 			functionLabels[&functionInfo] = useNamedLabel ?
 				m_assembly.namedLabel(
-					std::string{_labels[function->name]},
+					std::string{m_dfg.labelOf(function->name)},
 					function->numArguments,
 					function->numReturns,
 					functionInfo.debugData ? functionInfo.debugData->astID : std::nullopt
@@ -303,9 +299,9 @@ void OptimizedEVMCodeTransform::createStackLayout(langutil::DebugData::ConstPtr 
 				YulName varNameDeep = slotVariableName(deepSlot);
 				YulName varNameTop = slotVariableName(m_stack.back());
 				std::string msg =
-					"Cannot swap " + (ASTLabelRegistry::empty(varNameDeep) ? "Slot " + stackSlotToString(deepSlot, m_labels, m_dialect) : "Variable " + std::string{m_labels[varNameDeep]}) +
-					" with " + (ASTLabelRegistry::empty(varNameTop) ? "Slot " + stackSlotToString(m_stack.back(), m_labels, m_dialect) : "Variable " + std::string{m_labels[varNameTop]}) +
-					": too deep in the stack by " + std::to_string(deficit) + " slots in " + stackToString(m_stack, m_labels, m_dialect);
+					"Cannot swap " + (ASTLabelRegistry::empty(varNameDeep) ? "Slot " + stackSlotToString(deepSlot, m_dfg, m_dialect) : "Variable " + std::string{m_dfg.labelOf(varNameDeep)}) +
+					" with " + (ASTLabelRegistry::empty(varNameTop) ? "Slot " + stackSlotToString(m_stack.back(), m_dfg, m_dialect) : "Variable " + std::string{m_dfg.labelOf(varNameTop)}) +
+					": too deep in the stack by " + std::to_string(deficit) + " slots in " + stackToString(m_stack, m_dfg, m_dialect);
 				m_stackErrors.emplace_back(StackTooDeepError(
 					m_currentFunctionInfo ? m_currentFunctionInfo->function.name : YulName{},
 					ASTLabelRegistry::empty(varNameDeep) ? varNameTop : varNameDeep,
@@ -333,8 +329,8 @@ void OptimizedEVMCodeTransform::createStackLayout(langutil::DebugData::ConstPtr 
 					int deficit = static_cast<int>(*depth - 15);
 					YulName varName = slotVariableName(_slot);
 					std::string msg =
-						(ASTLabelRegistry::empty(varName) ? "Slot " + stackSlotToString(_slot, m_labels, m_dialect) : "Variable " + std::string{m_labels[varName]})
-						+ " is " + std::to_string(*depth - 15) + " too deep in the stack " + stackToString(m_stack, m_labels, m_dialect);
+						(ASTLabelRegistry::empty(varName) ? "Slot " + stackSlotToString(_slot, m_dfg, m_dialect) : "Variable " + std::string{m_dfg.labelOf(varName)})
+						+ " is " + std::to_string(*depth - 15) + " too deep in the stack " + stackToString(m_stack, m_dfg, m_dialect);
 					m_stackErrors.emplace_back(StackTooDeepError(
 						m_currentFunctionInfo ? m_currentFunctionInfo->function.name : YulName{},
 						varName,

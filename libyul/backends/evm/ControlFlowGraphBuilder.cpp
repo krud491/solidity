@@ -251,6 +251,8 @@ std::unique_ptr<CFG> ControlFlowGraphBuilder::build(
 	markStartsOfSubGraphs(*result);
 	markNeedsCleanStack(*result);
 
+	result->labels = builder.m_nameDispenser.generateNewLabels(_block, _dialect);
+
 	// TODO: It might be worthwhile to run some further simplifications on the graph itself here.
 	// E.g. if there is a jump to a node that has the jumping node as its only entry, the nodes can be fused, etc.
 
