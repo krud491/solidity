@@ -88,7 +88,7 @@ ASTLabelRegistry LabelIDDispenser::generateNewLabels(Block const& _root, Dialect
 	std::set<LabelID> usedIDs = NameCollector(_root).names();
 	// add ghosts to usedIDs as they're not referenced in the regular ast
 	for (size_t i = 0; i < m_idToLabelMapping.size(); ++i)
-		if (ghost(i))
+		if (ghost(i + m_offset))
 			usedIDs.insert(i + m_offset);
 
 	if (usedIDs.empty())
@@ -144,6 +144,7 @@ ASTLabelRegistry LabelIDDispenser::generateNewLabels(Block const& _root, Dialect
 
 	for (auto const& id: toGenerate)
 	{
+		yulAssert(!ghost(id));
 
 		auto const parentLabelID = resolveParentLabelID(id);
 		auto const parentLabelIndex = m_labels.idToLabelIndex(parentLabelID);
