@@ -4,14 +4,14 @@
             "component": "general",
             "errorCode": "6668",
             "formattedMessage": "ParserError: More than one inheritance list.
- --> fileA:9:17:
+ --> fileA:9:20:
   |
-9 | contract C is A is B {
-  |                 ^^
+9 | contract C is A, B is B {
+  |                    ^^
 Note: Previous list:
  --> fileA:9:15:
   |
-9 | contract C is A is B {
+9 | contract C is A, B is B {
   |               ^
 
 ",
@@ -26,9 +26,9 @@ Note: Previous list:
             ],
             "severity": "error",
             "sourceLocation": {
-                "end": 108,
+                "end": 111,
                 "file": "fileA",
-                "start": 106
+                "start": 109
             },
             "type": "ParserError"
         }

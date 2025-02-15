@@ -6,5 +6,5 @@ contract A {
 contract B {
 }
 
-contract C is A is B {
+contract C is A, B is B {
 }

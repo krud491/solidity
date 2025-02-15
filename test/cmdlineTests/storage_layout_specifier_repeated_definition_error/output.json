@@ -12,13 +12,13 @@ Note: Previous definition:
  --> fileA:5:12:
   |
 5 | contract C layout at 0x1234 is A layout at 0xABCD {
-  |            ^^^^^^^^^^^^^^^^^^^
+  |            ^^^^^^^^^^^^^^^^
 
 ",
             "message": "More than one storage layout definition.",
             "secondarySourceLocations": [
                 {
-                    "end": 103,
+                    "end": 100,
                     "file": "fileA",
                     "message": "Previous definition:",
                     "start": 84
