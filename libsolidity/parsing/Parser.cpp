@@ -387,8 +387,11 @@ ASTPointer<StorageLayoutSpecifier> Parser::parseStorageLayoutSpecifier()
 		);
 
 	advance();
+	ASTPointer<Expression> baseSlotExpression = parseExpression();
+	solAssert(baseSlotExpression);
+	nodeFactory.setEndPositionFromNode(baseSlotExpression);
 	return nodeFactory.createNode<StorageLayoutSpecifier>(
-		parseExpression()
+		baseSlotExpression
 	);
 }
 
@@ -439,10 +442,6 @@ ASTPointer<ContractDefinition> Parser::parseContractDefinition()
 				);
 
 			storageLayoutSpecifier = parseStorageLayoutSpecifier();
-			solAssert(
-				storageLayoutSpecifier &&
-				storageLayoutSpecifier->location().contains(storageLayoutSpecifier->baseSlotExpression().location())
-			);
 		}
 		else
 			break;

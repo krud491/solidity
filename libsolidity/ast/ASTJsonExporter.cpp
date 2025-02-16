@@ -288,10 +288,9 @@ bool ASTJsonExporter::visit(ImportDirective const& _node)
 
 bool ASTJsonExporter::visit(StorageLayoutSpecifier const& _node)
 {
-	std::vector<std::pair<std::string, Json>> attributes = {
+	setJsonNode(_node, "StorageLayoutSpecifier", {
 		{"baseSlotExpression", toJson(_node.baseSlotExpression())}
-	};
-	setJsonNode(_node, "StorageLayoutSpecifier", std::move(attributes));
+	});
 	return false;
 }
 

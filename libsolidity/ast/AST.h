@@ -616,13 +616,8 @@ public:
 	StorageLayoutSpecifier(
 		int64_t _id,
 		SourceLocation const& _location,
-		ASTPointer<Expression> _expression
-	):
-		ASTNode(_id, _location),
-		m_baseSlotExpression(_expression)
-	{
-		solAssert(m_baseSlotExpression);
-	}
+		ASTPointer<Expression> _baseSlotExpression
+	);
 	void accept(ASTVisitor& _visitor) override;
 	void accept(ASTConstVisitor& _visitor) const override;
 
