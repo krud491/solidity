@@ -446,6 +446,13 @@ ASTPointer<ContractDefinition> Parser::parseContractDefinition()
 		else
 			break;
 	}
+
+	if (storageLayoutSpecifier && baseContracts.size() > 0)
+	{
+		solAssert(!storageLayoutSpecifier->location().intersects(baseContracts[0]->location()));
+		solAssert(!baseContracts[0]->location().intersects(storageLayoutSpecifier->location()));
+	}
+
 	expectToken(Token::LBrace);
 	while (true)
 	{
