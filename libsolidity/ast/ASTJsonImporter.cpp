@@ -360,7 +360,7 @@ ASTPointer<ContractDefinition> ASTJsonImporter::createContractDefinition(Json co
 
 ASTPointer<StorageLayoutSpecifier> ASTJsonImporter::createStorageLayoutSpecifier(Json const& _node)
 {
-	astAssert(_node.contains("baseSlotExpression"), "Expected field \'baseSlotExpression\' is missing.");
+	astAssert(_node.contains("baseSlotExpression"), "Expected field \"baseSlotExpression\" is missing.");
 	return createASTNode<StorageLayoutSpecifier>(
 		_node,
 		convertJsonToASTNode<Expression>(_node["baseSlotExpression"])
